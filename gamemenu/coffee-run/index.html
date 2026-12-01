@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coffee Run — the 90-second office break</title>
+  <meta name="description" content="Dodge the boss, grab twelve coffee mugs and survive 90 seconds of office life. A tiny 3D game made for the team.">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="3D office scene" role="img"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="hitFlash" aria-hidden="true"></div>
+
+  <header id="hud" class="hud" hidden>
+    <div class="hud-side hud-left">
+      <div class="stat">
+        <span class="stat-label">Mugs</span>
+        <span class="stat-value" id="mugCount">0 / 12</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Lives</span>
+        <span class="lives" id="lives" aria-label="Lives left"></span>
+      </div>
+    </div>
+
+    <div class="hud-timer">
+      <div class="timer-head">
+        <span>Shift ends in</span>
+        <span id="timeLeft">1:30</span>
+      </div>
+      <div class="timer-track"><div id="timerFill"></div></div>
+    </div>
+
+    <div class="hud-side hud-right">
+      <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false">Sound on</button>
+    </div>
+
+    <div class="dash-hint" id="dashHint"><kbd>SPACE</kbd> dash</div>
+
+    <div class="touch" id="touchControls" hidden>
+      <div class="joy" id="joy" aria-hidden="true"><div class="joy-knob" id="joyKnob"></div></div>
+      <button class="dash-btn" id="dashBtn" type="button">Dash</button>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </header>
+
+  <main id="app">
+    <section id="menu" class="screen">
+      <div class="panel menu-panel">
+        <p class="eyebrow">The 90-second office break</p>
+        <h1>Coffee Run</h1>
+        <p class="lede">Twelve mugs are hidden around the floor. Grab them before the boss catches you three times.</p>
+
+        <div class="controls">
+          <div><kbd>W A S D</kbd><span>Move</span></div>
+          <div><kbd>SPACE</kbd><span>Dash</span></div>
+          <div><kbd>ESC</kbd><span>Pause</span></div>
+        </div>
+
+        <button id="startBtn" class="primary" type="button">Start shift</button>
+
+        <div class="top-scores">
+          <div class="section-head">
+            <h2>Top of the leaderboard</h2>
+            <button id="refreshTop" class="link-btn" type="button">Refresh</button>
+          </div>
+          <ol id="topScores" class="score-list"><li class="muted">Loading scores…</li></ol>
+        </div>
+      </div>
+      <p class="made-for">Made for the team. Best with sound on.</p>
+    </section>
+
+    <section id="over" class="screen" hidden>
+      <div class="panel over-panel">
+        <p class="eyebrow" id="overEyebrow">Shift complete</p>
+        <h2 id="overTitle">Shift complete</h2>
+
+        <div class="result-grid">
+          <div><span>Score</span><strong id="finalScore">0</strong></div>
+          <div><span>Mugs</span><strong id="finalMugs">0 / 12</strong></div>
+          <div><span>Lives left</span><strong id="finalLives">0</strong></div>
+        </div>
+
+        <form id="saveForm" class="save-row" novalidate>
+          <label for="nameInput">Your name</label>
+          <div class="save-controls">
+            <input id="nameInput" name="name" maxlength="16" autocomplete="nickname" placeholder="e.g. Noor" required>
+            <button type="submit" id="saveBtn" class="primary">Save score</button>
+          </div>
+          <p class="field-note" id="saveNote">First time? Add your name and save it to the leaderboard.</p>
+        </form>
+
+        <div class="over-actions">
+          <button id="againBtn" class="ghost" type="button">Play again</button>
+        </div>
+
+        <div class="top-scores">
+          <h2>Leaderboard</h2>
+          <ol id="endScores" class="score-list"><li class="muted">Loading scores…</li></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="pause" class="screen" hidden>
+      <div class="panel pause-panel">
+        <p class="eyebrow">Coffee break</p>
+        <h2>Paused</h2>
+        <p class="lede">The boss will wait. Probably.</p>
+        <button id="resumeBtn" class="primary" type="button">Back to work</button>
+        <button id="quitBtn" class="ghost" type="button">Quit to menu</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
