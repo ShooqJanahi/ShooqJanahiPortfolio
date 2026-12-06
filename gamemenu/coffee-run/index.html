@@ -4,22 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Coffee Run — the 90-second office break</title>
-  <meta name="description" content="Dodge the boss, grab twelve coffee mugs and survive 90 seconds of office life. A tiny 3D game made for the team.">
+  <meta name="description" content="Dodge the boss, grab as many coffee mugs as you can and survive 90 seconds of office life. A tiny 3D game made for the team.">
   <meta name="theme-color" content="#0d1117">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <canvas id="scene" aria-label="3D office scene" role="img"></canvas>
   <div id="vignette" aria-hidden="true"></div>
   <div id="hitFlash" aria-hidden="true"></div>
+  <div id="bubbles" aria-hidden="true"></div>
 
   <header id="hud" class="hud" hidden>
     <div class="hud-side hud-left">
       <div class="stat">
         <span class="stat-label">Mugs</span>
-        <span class="stat-value" id="mugCount">0 / 12</span>
+        <span class="stat-value" id="mugCount">0</span>
       </div>
       <div class="stat">
         <span class="stat-label">Lives</span>
@@ -54,7 +55,13 @@
       <div class="panel menu-panel">
         <p class="eyebrow">The 90-second office break</p>
         <h1>Coffee Run</h1>
-        <p class="lede">Twelve mugs are hidden around the floor. Grab them before the boss catches you three times.</p>
+        <p class="lede">The mug supply never runs out. Grab as many as you can before the shift ends — and keep away from the boss.</p>
+
+        <div class="name-row">
+          <label for="menuNameInput">Your name — بالعربي، مو صعب</label>
+          <input id="menuNameInput" name="name" maxlength="16" autocomplete="nickname" placeholder="مثل: شوق" dir="auto">
+          <p class="field-note" id="menuNote">The boss will call you by it — write it in Arabic. اكتب اسمك بالعربي.</p>
+        </div>
 
         <div class="controls">
           <div><kbd>W A S D</kbd><span>Move</span></div>
@@ -82,18 +89,12 @@
 
         <div class="result-grid">
           <div><span>Score</span><strong id="finalScore">0</strong></div>
-          <div><span>Mugs</span><strong id="finalMugs">0 / 12</strong></div>
+          <div><span>Mugs</span><strong id="finalMugs">0</strong></div>
           <div><span>Lives left</span><strong id="finalLives">0</strong></div>
         </div>
 
-        <form id="saveForm" class="save-row" novalidate>
-          <label for="nameInput">Your name</label>
-          <div class="save-controls">
-            <input id="nameInput" name="name" maxlength="16" autocomplete="nickname" placeholder="e.g. Noor" required>
-            <button type="submit" id="saveBtn" class="primary">Save score</button>
-          </div>
-          <p class="field-note" id="saveNote">First time? Add your name and save it to the leaderboard.</p>
-        </form>
+        <button id="saveBtn" class="primary" type="button">Save score</button>
+        <p class="field-note" id="saveNote">Playing as…</p>
 
         <div class="over-actions">
           <button id="againBtn" class="ghost" type="button">Play again</button>
@@ -117,6 +118,6 @@
     </section>
   </main>
 
-  <script type="module" src="game.js"></script>
+  <script type="module" src="game.js?v=17"></script>
 </body>
 </html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stress Relief Protocol — the EUS office</title>
+  <meta name="description" content="The EUS office, the same crew, and a Nerf blaster. Fire foam at the chaos until the shift ends. A tiny 3D office game.">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <canvas id="scene" aria-label="3D office scene" role="img"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="hitFlash" aria-hidden="true"></div>
+  <div id="bubbles" aria-hidden="true"></div>
+  <div id="popups" aria-hidden="true"></div>
+  <div id="crosshair" hidden><span></span></div>
+
+  <header id="hud" class="hud" hidden>
+    <div class="hud-side hud-left">
+      <div class="stat">
+        <span class="stat-label">Relieved</span>
+        <span class="stat-value" id="score">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Composure</span>
+        <span class="lives" id="lives" aria-label="Composure left"></span>
+      </div>
+    </div>
+
+    <div class="hud-timer">
+      <div class="timer-head">
+        <span>Shift ends in</span>
+        <span id="timeLeft">2:00</span>
+      </div>
+      <div class="timer-track"><div id="timerFill"></div></div>
+      <div class="rush" id="rushBanner" hidden>Rush hour — everyone in!</div>
+    </div>
+
+    <div class="hud-side hud-right">
+      <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false">Sound on</button>
+    </div>
+
+    <div class="hint" id="shootHint"><kbd>LEFT CLICK</kbd> fire &nbsp;·&nbsp; <kbd>W A S D</kbd> move &nbsp;·&nbsp; <kbd>SPACE</kbd> dash</div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </header>
+
+  <main id="app">
+    <section id="menu" class="screen">
+      <div class="panel menu-panel">
+        <p class="eyebrow">EUS office · stress relief edition</p>
+        <h1>Stress Relief <span>Protocol</span></h1>
+        <p class="lede">Same office, same chaos, and now a foam blaster. Tag the iPad guy, the printer guy, the boss — they bounce, they complain, they leave. Survive the rush hours.</p>
+
+        <div class="name-row">
+          <label for="menuNameInput">Your name — بالعربي، مو صعب</label>
+          <input id="menuNameInput" name="name" maxlength="16" autocomplete="nickname" placeholder="مثل: شوق" dir="auto">
+          <p class="field-note" id="menuNote">The boss will yell it when tagged — write it in Arabic. اكتب اسمك بالعربي.</p>
+        </div>
+
+        <div class="controls">
+          <div><kbd>W A S D</kbd><span>Move</span></div>
+          <div><kbd>MOUSE</kbd><span>Aim</span></div>
+          <div><kbd>LEFT CLICK</kbd><span>Fire foam</span></div>
+          <div><kbd>SPACE</kbd><span>Dash</span></div>
+          <div><kbd>ESC</kbd><span>Pause</span></div>
+        </div>
+
+        <button id="startBtn" class="primary" type="button">Start shift</button>
+
+        <div class="top-scores">
+          <div class="section-head">
+            <h2>Top of the leaderboard</h2>
+            <button id="refreshTop" class="link-btn" type="button">Refresh</button>
+          </div>
+          <ol id="topScores" class="score-list"><li class="muted">Loading scores…</li></ol>
+        </div>
+
+        <div class="menu-foot">
+          <p class="best">Best: <strong id="bestScore">0</strong></p>
+          <p class="made-for">Made for the team. No actual bosses were harmed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="over" class="screen" hidden>
+      <div class="panel over-panel">
+        <p class="eyebrow" id="overEyebrow">Shift complete</p>
+        <h2 id="overTitle">Shift complete</h2>
+
+        <div class="result-grid">
+          <div><span>Relieved</span><strong id="finalScore">0</strong></div>
+          <div><span>Tagged</span><strong id="finalTags">0</strong></div>
+          <div><span>Composure</span><strong id="finalLives">0</strong></div>
+        </div>
+
+        <button id="saveBtn" class="primary" type="button">Save score</button>
+        <p class="field-note" id="saveNote">Playing as…</p>
+
+        <button id="againBtn" class="primary" type="button">Another shift</button>
+        <button id="menuBtn" class="ghost" type="button">Back to menu</button>
+
+        <div class="top-scores">
+          <h2>Leaderboard</h2>
+          <ol id="endScores" class="score-list"><li class="muted">Loading scores…</li></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="pause" class="screen" hidden>
+      <div class="panel pause-panel">
+        <p class="eyebrow">Coffee break</p>
+        <h2>Paused</h2>
+        <p class="lede">The office will keep being the office without you. Probably.</p>
+        <button id="resumeBtn" class="primary" type="button">Back to work</button>
+        <button id="quitBtn" class="ghost" type="button">Quit to menu</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="game.js?v=18"></script>
+</body>
+</html>

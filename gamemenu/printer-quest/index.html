@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Printer Quest — the EUS IT desk</title>
+  <meta name="description" content="You are the IT person. Grab paper jams, toner and angry tickets while a giant printer slowly hunts you. Survive until 5:00 PM.">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <canvas id="scene" aria-label="Top-down office floor with a giant printer chasing the IT person" role="img"></canvas>
+
+  <header id="hud" class="hud" hidden>
+    <div class="hud-side hud-left">
+      <div class="stat">
+        <span class="stat-label">Score</span>
+        <span class="stat-value" id="scoreValue">0</span>
+      </div>
+      <div class="hearts" id="hearts" aria-label="Lives"></div>
+    </div>
+
+    <div class="hud-clock">
+      <div class="clock-head">
+        <span>Shift ends 5:00 PM</span>
+        <strong id="clockValue">4:30 PM</strong>
+      </div>
+      <div class="timer-track"><div id="timerFill"></div></div>
+    </div>
+
+    <div class="hud-side hud-right">
+      <button id="pauseBtn" class="icon-btn" type="button">Pause</button>
+      <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false">Sound on</button>
+    </div>
+
+    <p class="hint" id="hint"><kbd>WASD</kbd> move &nbsp;·&nbsp; <kbd>DRAG</kbd> move &nbsp;·&nbsp; <kbd>ESC</kbd> pause</p>
+  </header>
+
+  <main id="app">
+    <section id="menu" class="screen">
+      <div class="panel menu-panel">
+        <p class="eyebrow">EUS IT · printer day</p>
+        <h1>Printer <span>Quest</span></h1>
+        <p class="lede">The floor printer has gone rogue and it wants a word. Run the office floor and grab paper jams, toner cartridges and angry tickets for points — and keep moving, because the giant printer is slowly, patiently hunting you. Survive until 5:00 PM.</p>
+
+        <div class="pickup-legend">
+          <span><i class="dot jam"></i>Jam +10</span>
+          <span><i class="dot toner"></i>Toner +30 · speed</span>
+          <span><i class="dot ticket"></i>Angry ticket +50</span>
+        </div>
+
+        <div class="name-row">
+          <label for="menuNameInput">Your name — بالعربي، مو صعب</label>
+          <input id="menuNameInput" name="name" maxlength="16" autocomplete="nickname" placeholder="مثل: شوق" dir="auto">
+          <p class="field-note" id="menuNote">Your name shows on the results screen. Write it in Arabic — اكتب اسمك بالعربي.</p>
+        </div>
+
+        <div class="controls">
+          <div><kbd>WASD</kbd><span>Move / drag</span></div>
+          <div><kbd>PICK UP</kbd><span>Jams, toner, tickets</span></div>
+          <div><kbd>ESC</kbd><span>Pause</span></div>
+        </div>
+
+        <button id="startBtn" class="primary" type="button">Start the shift</button>
+
+        <div class="menu-foot">
+          <p class="best">Best: <strong id="bestScore">0</strong></p>
+          <p class="made-for">Made for the IT desk. The printer is fine. Probably.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="over" class="screen" hidden>
+      <div class="panel over-panel">
+        <p class="eyebrow" id="overEyebrow">5:00 PM</p>
+        <h2 id="overTitle">You survived the day</h2>
+        <p class="over-line" id="overLine"></p>
+
+        <div class="stars" id="finalStars" aria-label="Stars">★☆☆</div>
+
+        <div class="result-grid">
+          <div><span>Score</span><strong id="finalScore">0</strong></div>
+          <div><span>Lives left</span><strong id="finalLives">0</strong></div>
+          <div><span>Best</span><strong id="finalBest">0</strong></div>
+        </div>
+
+        <button id="againBtn" class="primary" type="button">Work another day</button>
+        <button id="menuBtn" class="ghost" type="button">Back to menu</button>
+      </div>
+    </section>
+
+    <section id="pause" class="screen" hidden>
+      <div class="panel pause-panel">
+        <p class="eyebrow">Hold that thought</p>
+        <h2>Paused</h2>
+        <p class="lede">The printer is idling. Suspiciously.</p>
+        <button id="resumeBtn" class="primary" type="button">Back to the floor</button>
+        <button id="quitBtn" class="ghost" type="button">Quit to menu</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="game.js?v=5"></script>
+</body>
+</html>

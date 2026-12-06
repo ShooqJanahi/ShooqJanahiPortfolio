@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Desk Escape — the EUS office</title>
+  <meta name="description" content="You're stuck at your desk. Stack monitors, plants and coffee cups into a tower and climb out — window for glory, door for dignity. A tiny office physics game.">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <canvas id="scene" aria-label="Side view of the office, with a stackable pile of office objects" role="img"></canvas>
+
+  <header id="hud" class="hud" hidden>
+    <div class="hud-side">
+      <div class="stat">
+        <span class="stat-label">Moves left</span>
+        <span class="stat-value" id="movesLeft">7</span>
+      </div>
+    </div>
+
+    <div class="hud-exits">
+      <span class="exit-chip" id="doorChip"><b>Door</b><em>over the boxes · 1.5 m</em></span>
+      <span class="exit-chip" id="windowChip"><b>Window</b><em>glory route · 3.0 m</em></span>
+    </div>
+
+    <div class="hud-side hud-right">
+      <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false">Sound on</button>
+    </div>
+
+    <div class="hint" id="hint"><kbd>1 2 3</kbd> pick &nbsp;·&nbsp; <kbd>CLICK</kbd> drop &nbsp;·&nbsp; <kbd>ESC</kbd> pause</div>
+  </header>
+
+  <div id="climbBar" class="climb-bar" hidden>
+    <button id="climbDoor" class="climb-btn" type="button">Climb over the boxes — door</button>
+    <button id="climbWindow" class="climb-btn accent" type="button">Climb out the window</button>
+  </div>
+
+  <div id="tray" class="tray" hidden>
+    <button class="piece-btn" data-type="monitor" type="button">
+      <span class="piece-name">Monitor</span>
+      <span class="piece-count" id="countMonitor">3</span>
+    </button>
+    <button class="piece-btn" data-type="plant" type="button">
+      <span class="piece-name">Plant</span>
+      <span class="piece-count" id="countPlant">2</span>
+    </button>
+    <button class="piece-btn" data-type="cup" type="button">
+      <span class="piece-name">Coffee cup</span>
+      <span class="piece-count" id="countCup">2</span>
+    </button>
+    <p class="tray-hint">Pick an item, then click where it should drop.</p>
+  </div>
+
+  <main id="app">
+    <section id="menu" class="screen">
+      <div class="panel menu-panel">
+        <p class="eyebrow">EUS office · stuck edition</p>
+        <h1>Desk <span>Escape</span></h1>
+        <p class="lede">You're stuck behind your desk and the deliveries in the doorway are not moving. Stack monitors, plants and coffee cups into a tower — climb out the window for glory, or over the boxes for the door. Light physics, heavy consequences.</p>
+
+        <div class="name-row">
+          <label for="menuNameInput">Your name — بالعربي، مو صعب</label>
+          <input id="menuNameInput" name="name" maxlength="16" autocomplete="nickname" placeholder="مثل: شوق" dir="auto">
+          <p class="field-note" id="menuNote">Your name shows on the results screen. Write it in Arabic — اكتب اسمك بالعربي.</p>
+        </div>
+
+        <div class="controls">
+          <div><kbd>1 2 3</kbd><span>Pick item</span></div>
+          <div><kbd>CLICK</kbd><span>Drop it</span></div>
+          <div><kbd>ESC</kbd><span>Pause</span></div>
+        </div>
+
+        <button id="startBtn" class="primary" type="button">Start the escape</button>
+
+        <div class="menu-foot">
+          <p class="best">Best: <strong id="bestScore">0</strong></p>
+          <p class="made-for">Made for the team. No monitors were actually harmed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="over" class="screen" hidden>
+      <div class="panel over-panel">
+        <p class="eyebrow" id="overEyebrow">Escaped</p>
+        <h2 id="overTitle">Out the window</h2>
+        <p class="over-line" id="overLine"></p>
+
+        <div class="stars" id="finalStars" aria-label="Stars">★☆☆</div>
+
+        <div class="result-grid">
+          <div><span>Score</span><strong id="finalScore">0</strong></div>
+          <div><span>Moves left</span><strong id="finalMoves">0</strong></div>
+          <div><span>Best</span><strong id="finalBest">0</strong></div>
+        </div>
+
+        <button id="againBtn" class="primary" type="button">Another attempt</button>
+        <button id="menuBtn" class="ghost" type="button">Back to menu</button>
+      </div>
+    </section>
+
+    <section id="pause" class="screen" hidden>
+      <div class="panel pause-panel">
+        <p class="eyebrow">Hold that thought</p>
+        <h2>Paused</h2>
+        <p class="lede">The tower will wobble without you. Probably fine.</p>
+        <button id="resumeBtn" class="primary" type="button">Back to the escape</button>
+        <button id="quitBtn" class="ghost" type="button">Quit to menu</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="game.js?v=2"></script>
+</body>
+</html>
