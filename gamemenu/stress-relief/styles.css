@@ -469,54 +469,6 @@ button:focus-visible, input:focus-visible {
 .result-grid span { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--site-muted); }
 .result-grid strong { font-size: 24px; font-variant-numeric: tabular-nums; }
 
-.top-scores { margin-top: 24px; text-align: left; }
-
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.top-scores h2 { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--site-muted); }
-
-.link-btn {
-  border: 0;
-  background: transparent;
-  color: var(--site-accent);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  padding: 4px;
-}
-
-.score-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.score-list li {
-  display: grid;
-  grid-template-columns: 2.1em minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 10px;
-  background: color-mix(in srgb, var(--site-bg) 42%, var(--site-surface));
-  border: 1px solid color-mix(in srgb, var(--site-border) 70%, transparent);
-  border-radius: 10px;
-  padding: 9px 12px;
-  font-size: 14px;
-}
-.score-list li.muted { display: block; color: var(--site-muted); font-size: 13px; }
-.score-list .rank { color: var(--site-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.score-list .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.score-list .mugs { color: var(--site-muted); font-size: 12px; }
-.score-list .pts { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--site-accent); }
-
 .name-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
 .name-row label { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--site-muted); }
 

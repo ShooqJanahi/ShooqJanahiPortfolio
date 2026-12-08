@@ -56,11 +56,7 @@ const dom = {
   quitBtn: document.getElementById('quitBtn'),
   hitFlash: document.getElementById('hitFlash'),
   shootHint: document.getElementById('shootHint'),
-  topScores: document.getElementById('topScores'),
-  endScores: document.getElementById('endScores'),
-  refreshTop: document.getElementById('refreshTop'),
-  saveBtn: document.getElementById('saveBtn'),
-  saveNote: document.getElementById('saveNote'),
+  overNote: document.getElementById('overNote'),
 };
 
 /* ---------------- renderer / scene ---------------- */
@@ -926,8 +922,6 @@ const state = {
   runId: 0,
   shake: 0,
   lastTickSecond: null,
-  resultSaved: false,
-  saving: false,
 };
 
 const player = {
@@ -1131,11 +1125,7 @@ function updateBalls(dt) {
         }
       }
     }
-    if (!dead && boss && segDist2(bossPos.x, bossPos.z, prevX, prevZ, nx, nz) < 0.66 * 0.66) {
-      tagBoss(b.mesh.position);
-      dead = true;
-    }
-    if (!dead && segDist2(grumpPos.x, grumpPos.z, prevX, prevZ, nx, nz) < 0.66 * 0.66) {
+    if (!dead && grump && segDist2(grumpPos.x, grumpPos.z, prevX, prevZ, nx, nz) < 0.66 * 0.66) {
       tagGrump(b.mesh.position);
       dead = true;
     }
@@ -1718,14 +1708,13 @@ let bossLineIndex = 0;
 let bossBubbleCooldown = 0;
 
 function buildBoss() {
-  const group = createCharacter({ suit: 0x2a3f58, tie: 0xc75a4a, skin: 0xc98f66, hair: 0x3a2a1c, brows: true });
+  const group = createCharacter({ suit: 0x2a3f58, tie: 0xc75a4a, skin: 0xc98f66, hair: 0x3a2a1c });
   group.position.copy(bossPos);
   boss = {
     group,
     bubble: makeBubble(),
     facing: 1.1,
     phase: Math.random() * 6,
-    koTimer: 0,
     state: 'pace',
   };
   bubbles.push({ bubble: boss.bubble, resident: boss, pos: bossPos, anchorY: 2.6 });
@@ -1734,19 +1723,6 @@ function buildBoss() {
 function updateBoss(dt) {
   if (!boss) return;
   bossSayTime = Math.max(0, bossSayTime - dt);
-  if (boss.koTimer > 0) {
-    boss.koTimer -= dt;
-    const k = Math.min(1, Math.max(0, (2.2 - boss.koTimer) / 0.25));
-    boss.group.rotation.z = 1.35 * k;
-    boss.group.position.y = 0.3 * k;
-    if (boss.koTimer <= 0) {
-      boss.group.rotation.z = 0;
-      boss.group.position.y = 0;
-      boss.state = 'pace';
-      boss.group.visible = true;
-    }
-    return;
-  }
 
   const target = bossTarget === 0 ? bossHome.a : bossHome.b;
   const dx = target.x - bossPos.x;
@@ -1780,26 +1756,6 @@ function updateBoss(dt) {
       sfx.mmm();
     }
   }
-}
-
-function tagBoss(at) {
-  if (boss.koTimer > 0) return;
-  state.score += 500;
-  state.tags += 1;
-  needsHudSync = true;
-  boss.koTimer = 2.6;
-  boss.group.rotation.z = 1.35;
-  boss.group.position.y = 0.3;
-  boss.bubble.textContent = bossLines[0];
-  boss.bubble.classList.add('yell');
-  bossSayTime = 2.4;
-  sfx.hit();
-  sfx.boing();
-  spawnPopup(at, '+500');
-  addShake(0.8);
-  toast('The boss calls everyone back — rush hour incoming!');
-  state.rushTimer = 1.2;
-  for (let i = 0; i < 4; i++) spawnDebris(bossPos, 'paper', 1.4);
 }
 
 // ---- grump ----
@@ -1892,7 +1848,7 @@ function updateGrump(dt) {
   const dist = Math.hypot(player.pos.x - grumpPos.x, player.pos.z - grumpPos.z);
   if (dist < 5 * K && !grumpNear && grumpHits === 0) {
     grumpNear = true;
-    grump.bubble.textContent = 'صباح الزفت';
+    grump.bubble.textContent = 'صباح ال';
     grump.bubble.classList.add('yell');
     grumpSayTime = 2.6;
     sfx.mmm();
@@ -2242,7 +2198,6 @@ function resetRun() {
     boss.group.position.copy(bossPos);
     boss.group.rotation.set(0, 0, 0);
     boss.group.visible = true;
-    boss.koTimer = 0;
     boss.state = 'pace';
     bossTarget = 0;
     bossPause = 0;
@@ -2273,8 +2228,6 @@ function resetRun() {
   state.rushTimer = CONFIG.rushFirst;
   state.lastTickSecond = null;
   state.shake = 0;
-  state.resultSaved = false;
-  state.saving = false;
   needsHudSync = true;
   updateHud();
 
@@ -2306,7 +2259,6 @@ function startRun() {
 function endRun(reason) {
   if (state.mode !== 'playing') return;
   state.mode = 'over';
-  state.resultReason = reason;
   const best = Math.max(Number(localStorage.getItem('srpBest') || 0), state.score);
   localStorage.setItem('srpBest', String(best));
   dom.bestScore.textContent = String(best);
@@ -2315,18 +2267,15 @@ function endRun(reason) {
   dom.finalScore.textContent = String(state.score);
   dom.finalTags.textContent = String(state.tags);
   dom.finalLives.textContent = String(state.lives);
-  dom.saveBtn.disabled = false;
-  dom.saveBtn.textContent = 'Save score';
-  dom.saveNote.textContent = `Playing as ${state.playerName}. Save your score to the leaderboard.`;
-  dom.saveNote.className = 'field-note';
-  loadScores();
+  dom.overNote.textContent = `Well played, ${state.playerName}.`;
+  dom.overNote.className = 'field-note';
   showScreen('over');
   sfx.error();
 }
 
 /* ---------------- menu ---------------- */
 
-const defaultNote = 'The boss will yell it when tagged — write it in Arabic. اكتب اسمك بالعربي.';
+const defaultNote = 'Your name shows up in the reactions — write it in Arabic. اكتب اسمك بالعربي.';
 
 function readName() {
   const name = dom.menuNameInput.value.trim().replace(/\s+/g, ' ');
@@ -2375,165 +2324,6 @@ dom.muteBtn.addEventListener('click', () => {
   localStorage.setItem('srpMuted', audioMuted ? '1' : '0');
   syncMuteButton();
 });
-
-/* ---------------- leaderboard ---------------- */
-
-// Public web config from Firebase — safe to ship in client code.
-const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyAGtNNMj_cx9-oUceUBvKjxmc890L4jFLc',
-  authDomain: 'minigame-cd98f.firebaseapp.com',
-  projectId: 'minigame-cd98f',
-  appId: '1:595987375195:web:2e56461fc1973935af0b7e',
-};
-
-// Every arcade game owns one scores collection: games/{GAME_ID}/scores
-const GAME_ID = 'stress-relief';
-
-const SAVE_FAIL_MESSAGES = {
-  'permission-denied': 'Saving scores is turned off right now.',
-  'resource-exhausted': 'Too many saves — wait a moment and try again.',
-  unavailable: 'No connection — check your internet and retry.',
-  default: 'Could not save right now — check your connection and retry.',
-};
-
-const topCache = [];
-let scoresApiPromise = null;
-
-function loadScoresApi() {
-  if (!scoresApiPromise) {
-    scoresApiPromise = (async () => {
-      const [appMod, fsMod] = await Promise.all([
-        import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js'),
-      ]);
-      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
-      return {
-        ...fsMod,
-        scores: fsMod.collection(fsMod.getFirestore(app), 'games', GAME_ID, 'scores'),
-      };
-    })().catch((error) => {
-      scoresApiPromise = null;
-      throw error;
-    });
-  }
-  return scoresApiPromise;
-}
-
-async function fetchScoreDocs() {
-  const { getDocs, query, orderBy, limit, scores } = await loadScoresApi();
-  const snapshot = await getDocs(query(scores, orderBy('score', 'desc'), limit(200)));
-  return snapshot.docs;
-}
-
-async function fetchScores() {
-  return (await fetchScoreDocs()).map((doc) => doc.data());
-}
-
-function bestPerPlayer(scores) {
-  const best = new Map();
-  for (const entry of scores) {
-    const key = String(entry.name).toLowerCase();
-    if (!best.has(key)) best.set(key, entry);
-  }
-  return [...best.values()].sort((a, b) => b.score - a.score).slice(0, 10);
-}
-
-function renderScores(target, scores, limit) {
-  target.innerHTML = '';
-  if (!scores.length) {
-    const li = document.createElement('li');
-    li.className = 'muted';
-    li.textContent = 'No scores yet — be the first on the board.';
-    target.appendChild(li);
-    return;
-  }
-  scores.slice(0, limit).forEach((entry, index) => {
-    const li = document.createElement('li');
-    const rank = document.createElement('span');
-    rank.className = 'rank';
-    rank.textContent = `#${index + 1}`;
-    const name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = entry.name;
-    const mugs = document.createElement('span');
-    mugs.className = 'mugs';
-    mugs.textContent = `${entry.mugs} tagged`;
-    const pts = document.createElement('span');
-    pts.className = 'pts';
-    pts.textContent = entry.score;
-    li.append(rank, name, mugs, pts);
-    target.appendChild(li);
-  });
-}
-
-async function loadScores() {
-  try {
-    const scores = bestPerPlayer(await fetchScores());
-    topCache.length = 0;
-    topCache.push(...scores);
-    renderScores(dom.topScores, topCache, 3);
-    renderScores(dom.endScores, topCache, 10);
-  } catch {
-    const message = 'Leaderboard is offline right now.';
-    dom.topScores.innerHTML = `<li class="muted">${message}</li>`;
-    dom.endScores.innerHTML = `<li class="muted">${message}</li>`;
-  }
-}
-
-dom.refreshTop.addEventListener('click', loadScores);
-
-async function saveScore() {
-  if (state.resultSaved || state.saving || !state.playerName) return;
-  state.saving = true;
-  dom.saveBtn.disabled = true;
-  dom.saveBtn.textContent = 'Saving…';
-  try {
-    const { addDoc, updateDoc, serverTimestamp, scores } = await loadScoresApi();
-    const nameKey = state.playerName.trim().toLowerCase();
-    const docs = await fetchScoreDocs();
-    const existing = docs.find((doc) => String(doc.data().name || '').trim().toLowerCase() === nameKey);
-    if (existing && existing.data().score >= state.score) {
-      state.resultSaved = true;
-      dom.saveBtn.textContent = 'Saved';
-      setSaveNote(`You already have ${existing.data().score} on the board — the higher score stays.`, 'ok');
-    } else if (existing) {
-      await updateDoc(existing.ref, {
-        name: existing.data().name,
-        score: state.score,
-        mugs: state.tags,
-      });
-      state.resultSaved = true;
-      dom.saveBtn.textContent = 'Saved';
-      setSaveNote(`Saved — best score is now ${state.score}.`, 'ok');
-    } else {
-      await addDoc(scores, {
-        name: state.playerName,
-        score: state.score,
-        mugs: state.tags,
-        createdAt: serverTimestamp(),
-      });
-      state.resultSaved = true;
-      dom.saveBtn.textContent = 'Saved';
-      setSaveNote(`Saved as ${state.playerName}. You are on the leaderboard.`, 'ok');
-    }
-    await loadScores();
-  } catch (error) {
-    const code = typeof error?.code === 'string' ? error.code : 'default';
-    console.warn('stress-relief: score save failed', code);
-    setSaveNote(SAVE_FAIL_MESSAGES[code] || SAVE_FAIL_MESSAGES.default, 'error');
-    dom.saveBtn.disabled = false;
-    dom.saveBtn.textContent = 'Save score';
-  } finally {
-    state.saving = false;
-  }
-}
-
-dom.saveBtn.addEventListener('click', saveScore);
-
-function setSaveNote(text, kind) {
-  dom.saveNote.textContent = text;
-  dom.saveNote.className = `field-note ${kind || ''}`.trim();
-}
 
 /* ---------------- camera & loop ---------------- */
 
@@ -2640,7 +2430,6 @@ dom.bestScore.textContent = localStorage.getItem('srpBest') || '0';
 state.playerName = dom.menuNameInput.value || 'شوق';
 bossLines = buildBossLines();
 updateCamera(0, 'menu');
-loadScores();
 animate();
 
 window.addEventListener('resize', () => {
@@ -2652,7 +2441,6 @@ window.addEventListener('resize', () => {
 // smoke-test hooks
 window.__srp = {
   state, CONFIG, player, npcs, doors, boss, grump, camera, scene, balls, colliders,
-  startRun, endRun, startRush, spawnNpc, despawnNpc, tagNpc, tagBoss, tagGrump, throwMug,
+  startRun, endRun, startRush, spawnNpc, despawnNpc, tagNpc, tagGrump, throwMug,
   hitPlayer, update, updateCamera, resetRun, roomAt, NODES, ROOMS, sfx, buildPathToRoom, buildChasePath,
-  loadScores, saveScore,
 };

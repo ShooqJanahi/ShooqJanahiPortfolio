@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Stress Relief Protocol — the EUS office</title>
-  <meta name="description" content="The EUS office, the same crew, and a Nerf blaster. Fire foam at the chaos until the shift ends. A tiny 3D office game.">
+  <meta name="description" content="The EUS office, the same crew, and a foam blaster. Fire foam at the chaos until the shift ends. A tiny 3D office game.">
   <meta name="theme-color" content="#0d1117">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <canvas id="scene" aria-label="3D office scene" role="img"></canvas>
@@ -53,12 +53,12 @@
       <div class="panel menu-panel">
         <p class="eyebrow">EUS office · stress relief edition</p>
         <h1>Stress Relief <span>Protocol</span></h1>
-        <p class="lede">Same office, same chaos, and now a foam blaster. Tag the iPad guy, the printer guy, the boss — they bounce, they complain, they leave. Survive the rush hours.</p>
+        <p class="lede">Same office, same chaos, and now a foam blaster. Tag the crew as they rush by — they bounce, they complain, they leave. The boss stays out of it. Survive the rush hours.</p>
 
         <div class="name-row">
           <label for="menuNameInput">Your name — بالعربي، مو صعب</label>
           <input id="menuNameInput" name="name" maxlength="16" autocomplete="nickname" placeholder="مثل: شوق" dir="auto">
-          <p class="field-note" id="menuNote">The boss will yell it when tagged — write it in Arabic. اكتب اسمك بالعربي.</p>
+          <p class="field-note" id="menuNote">Your name shows up in the reactions — write it in Arabic. اكتب اسمك بالعربي.</p>
         </div>
 
         <div class="controls">
@@ -71,17 +71,9 @@
 
         <button id="startBtn" class="primary" type="button">Start shift</button>
 
-        <div class="top-scores">
-          <div class="section-head">
-            <h2>Top of the leaderboard</h2>
-            <button id="refreshTop" class="link-btn" type="button">Refresh</button>
-          </div>
-          <ol id="topScores" class="score-list"><li class="muted">Loading scores…</li></ol>
-        </div>
-
         <div class="menu-foot">
           <p class="best">Best: <strong id="bestScore">0</strong></p>
-          <p class="made-for">Made for the team. No actual bosses were harmed.</p>
+          <p class="made-for">Made for the team. Best with sound on.</p>
         </div>
       </div>
     </section>
@@ -97,15 +89,11 @@
           <div><span>Composure</span><strong id="finalLives">0</strong></div>
         </div>
 
-        <button id="saveBtn" class="primary" type="button">Save score</button>
-        <p class="field-note" id="saveNote">Playing as…</p>
+        <p class="field-note" id="overNote">Playing as…</p>
 
-        <button id="againBtn" class="primary" type="button">Another shift</button>
-        <button id="menuBtn" class="ghost" type="button">Back to menu</button>
-
-        <div class="top-scores">
-          <h2>Leaderboard</h2>
-          <ol id="endScores" class="score-list"><li class="muted">Loading scores…</li></ol>
+        <div class="over-actions">
+          <button id="againBtn" class="primary" type="button">Another shift</button>
+          <button id="menuBtn" class="ghost" type="button">Back to menu</button>
         </div>
       </div>
     </section>
@@ -121,6 +109,6 @@
     </section>
   </main>
 
-  <script type="module" src="game.js?v=18"></script>
+  <script type="module" src="game.js?v=19"></script>
 </body>
 </html>
