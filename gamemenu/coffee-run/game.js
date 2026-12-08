@@ -18,15 +18,6 @@ const CONFIG = {
   scorePerLife: 200,
 };
 
-const FAIL_MESSAGES = {
-  invalid_name: 'Use 1–16 letters, numbers, spaces or . _ -',
-  invalid_score: 'That score could not be saved.',
-  'permission-denied': 'Saving scores is turned off right now.',
-  'resource-exhausted': 'Too many saves — wait a moment and try again.',
-  unavailable: 'No connection — check your internet and retry.',
-  default: 'Could not save right now — check your connection and retry.',
-};
-
 const $ = (sel) => document.querySelector(sel);
 const dom = {
   hud: $('#hud'),
@@ -39,21 +30,17 @@ const dom = {
   timerFill: $('#timerFill'),
   muteBtn: $('#muteBtn'),
   toast: $('#toast'),
-  topScores: $('#topScores'),
-  endScores: $('#endScores'),
   finalScore: $('#finalScore'),
   finalMugs: $('#finalMugs'),
   finalLives: $('#finalLives'),
   overTitle: $('#overTitle'),
   overEyebrow: $('#overEyebrow'),
-  saveBtn: $('#saveBtn'),
-  saveNote: $('#saveNote'),
+  overNote: $('#overNote'),
   menuNameInput: $('#menuNameInput'),
   menuNote: $('#menuNote'),
   bubbles: $('#bubbles'),
   startBtn: $('#startBtn'),
   againBtn: $('#againBtn'),
-  refreshTop: $('#refreshTop'),
   resumeBtn: $('#resumeBtn'),
   quitBtn: $('#quitBtn'),
   touchControls: $('#touchControls'),
@@ -534,7 +521,7 @@ const printerWorker = {
   papers: [],
 };
 
-function makeToshibaLabel() {
+function makePrinterLabel() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 64;
@@ -545,7 +532,7 @@ function makeToshibaLabel() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.letterSpacing = '4px';
-  ctx.fillText('TOSHIBA', 128, 34);
+  ctx.fillText('PRINTER', 128, 34);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -603,7 +590,7 @@ function makePrinterWorker(x, z) {
   led.position.set(0.33, 0.73, 0.338);
   printer.add(led);
 
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), makeToshibaLabel());
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), makePrinterLabel());
   label.position.set(-0.08, 0.47, 0.281);
   printer.add(label);
 
@@ -964,7 +951,7 @@ function updateEater(dt) {
   }
 }
 
-/* ---------------- the back-office grump ---------------- */
+/* ---------------- the back-office pair ---------------- */
 
 const backScene = {
   sitter: null,
@@ -975,15 +962,11 @@ const backScene = {
   inView: false,
   repeat: 0,
   talkTimer: 0,
-  hitDelay: 0,
-  hitTime: -1,
-  hitSounded: false,
+  restTimer: 0,
 };
 
 const backView = new THREE.Vector3();
 const backArmDir = new THREE.Vector3();
-const backHandPos = new THREE.Vector3();
-const backContactPoint = new THREE.Vector3();
 
 function setBackArm(sitter, handTarget) {
   sitter.hand.position.copy(handTarget);
@@ -1100,7 +1083,6 @@ function makeBackSitter(x, z) {
     hand: armHand,
     shoulder: new THREE.Vector3(0.35, 1.06, 0.06),
     restHand: new THREE.Vector3(0.33, 0.82, 0.52),
-    windup: new THREE.Vector3(0.85, 1.8, 0.45),
   };
   setBackArm(sitter, sitter.restHand);
   backScene.sitter = sitter;
@@ -1130,10 +1112,9 @@ function showBackBoss() {
   }
 }
 
-function sayBack(speaker, text, seconds, yell = false) {
+function sayBack(speaker, text, seconds) {
   if (!speaker) return;
   speaker.bubble.textContent = text;
-  speaker.bubble.classList.toggle('yell', yell);
   speaker.sayTime = seconds;
 }
 
@@ -1146,90 +1127,6 @@ function isSitterInView() {
     && backView.y > -0.9;
 }
 
-function startBackHit() {
-  const s = backScene;
-  s.stage = 'hit';
-  s.hitTime = 0;
-  s.hitSounded = false;
-  s.boss.group.position.copy(s.bossHome);
-  s.boss.group.rotation.z = 0;
-}
-
-function spawnBackHitFx(sitter) {
-  if (sitter.hitFx) return;
-  const fx = new THREE.Mesh(
-    new THREE.RingGeometry(0.1, 0.26, 18),
-    new THREE.MeshBasicMaterial({ color: 0xfff1cf, transparent: true, opacity: 0.95, depthWrite: false }),
-  );
-  fx.position.copy(backContactPoint);
-  sitter.group.add(fx);
-  sitter.hitFx = fx;
-}
-
-function clearBackHitFx(sitter) {
-  if (!sitter.hitFx) return;
-  sitter.group.remove(sitter.hitFx);
-  sitter.hitFx.geometry.dispose();
-  sitter.hitFx.material.dispose();
-  sitter.hitFx = null;
-}
-
-function updateBackHit(dt) {
-  const s = backScene;
-  const sitter = s.sitter;
-  s.hitTime += dt;
-  const t = s.hitTime;
-  const smooth = (x) => {
-    const k = Math.min(1, Math.max(0, x));
-    return k * k * (3 - 2 * k);
-  };
-
-  backContactPoint.set(
-    s.bossHome.x - sitter.group.position.x - 0.1,
-    1.72,
-    s.bossHome.z - sitter.group.position.z - 0.05,
-  );
-  if (t < 0.35) backHandPos.copy(sitter.restHand).lerp(sitter.windup, smooth(t / 0.35));
-  else if (t < 0.55) backHandPos.copy(sitter.windup).lerp(backContactPoint, smooth((t - 0.35) / 0.2));
-  else if (t < 0.8) backHandPos.copy(backContactPoint);
-  else if (t < 1.25) backHandPos.copy(backContactPoint).lerp(sitter.restHand, smooth((t - 0.8) / 0.45));
-  else backHandPos.copy(sitter.restHand);
-  setBackArm(sitter, backHandPos);
-  sitter.head.rotation.y = 1.2 * Math.min(1, t / 0.3);
-
-  let r = 0;
-  if (t >= 0.55) {
-    if (t < 0.73) r = smooth((t - 0.55) / 0.18);
-    else if (t < 1.3) r = 1;
-    else r = 1 - smooth((t - 1.3) / 0.45);
-    r = Math.max(0, r);
-  }
-  s.boss.group.position.set(s.bossHome.x + 0.28 * r, 0, s.bossHome.z + 0.12 * r);
-  s.boss.group.rotation.z = -0.22 * r;
-
-  if (!s.hitSounded && t >= 0.55) {
-    s.hitSounded = true;
-    crunch(0.16);
-    spawnBackHitFx(sitter);
-  }
-
-  if (sitter.hitFx) {
-    const k = Math.min(1, Math.max(0, (t - 0.55) / 0.3));
-    sitter.hitFx.scale.setScalar(0.8 + k * 1.6);
-    sitter.hitFx.material.opacity = 0.95 * (1 - k);
-    if (k >= 1) clearBackHitFx(sitter);
-  }
-
-  if (t >= 1.9) {
-    s.stage = 'done';
-    s.boss.group.position.copy(s.bossHome);
-    s.boss.group.rotation.z = 0;
-    sitter.head.rotation.y = 0;
-    setBackArm(sitter, sitter.restHand);
-    clearBackHitFx(sitter);
-  }
-}
-
 function updateBackScene(dt) {
   const s = backScene;
   if (!s.sitter) return;
@@ -1237,7 +1134,7 @@ function updateBackScene(dt) {
   const inView = isSitterInView();
   if (inView && !s.inView) {
     if (s.stage === 'idle') {
-      sayBack(s.sitter, 'صباح الزفت', 2.4);
+      sayBack(s.sitter, 'صباح ال', 2.4);
       s.stage = 'greeted';
     } else if (s.stage === 'greeted') {
       showBackBoss();
@@ -1262,19 +1159,21 @@ function updateBackScene(dt) {
         s.talkTimer = 1.05;
       } else {
         s.boss.sayTime = 0;
-        sayBack(s.sitter, 'بس لا', 2.6, true);
-        s.stage = 'yelled';
-        s.hitDelay = 1.1;
+        sayBack(s.sitter, 'بس لا', 2.6);
+        s.stage = 'dismissed';
+        s.restTimer = 2.5;
       }
     }
   }
 
-  if (s.stage === 'yelled' && inView && s.sitter.sayTime <= 0) {
-    s.hitDelay -= dt;
-    if (s.hitDelay <= 0) startBackHit();
+  if (s.stage === 'dismissed' && inView && s.sitter.sayTime <= 0) {
+    s.restTimer -= dt;
+    if (s.restTimer <= 0) {
+      s.stage = 'boss';
+      s.repeat = 0;
+      s.talkTimer = 0.8;
+    }
   }
-
-  if (s.stage === 'hit') updateBackHit(dt);
 }
 
 function resetBackScene() {
@@ -1284,20 +1183,17 @@ function resetBackScene() {
   s.inView = false;
   s.repeat = 0;
   s.talkTimer = 0;
-  s.hitDelay = 0;
-  s.hitTime = -1;
-  s.hitSounded = false;
+  s.restTimer = 0;
   s.sitter.sayTime = 0;
   s.sitter.head.rotation.y = 0;
   setBackArm(s.sitter, s.sitter.restHand);
-  clearBackHitFx(s.sitter);
-  s.sitter.bubble.classList.remove('show', 'yell');
+  s.sitter.bubble.classList.remove('show');
   if (s.boss) {
     s.boss.group.visible = false;
     s.boss.group.position.copy(s.bossHome);
     s.boss.group.rotation.z = 0;
     s.boss.sayTime = 0;
-    s.boss.bubble.classList.remove('show', 'yell');
+    s.boss.bubble.classList.remove('show');
   }
   if (s.bossObstacle) {
     const index = obstacles.indexOf(s.bossObstacle);
@@ -1476,24 +1372,17 @@ const managers = [];
 
 function createManagers() {
   for (const start of managerStarts) {
-    const group = createCharacter({ suit: start.suit, tie: start.tie, skin: 0xd9a273, hair: 0x1d1712, brows: true });
+    const group = createCharacter({ suit: start.suit, tie: start.tie, skin: 0xd9a273, hair: 0x1d1712 });
     group.position.copy(start.pos);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: 0xe0553f, transparent: true, opacity: 0 }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.06;
     group.add(ring);
-    const bubble = document.createElement('div');
-    bubble.className = 'bubble';
-    bubble.dir = 'auto';
-    dom.bubbles.appendChild(bubble);
     managers.push({
       group,
       ring,
-      bubble,
       role: start.role,
       activated: start.role === 'first',
-      speaking: 0,
-      speakTimer: 2 + Math.random() * 2,
       pos: start.pos.clone(),
       facing: 0,
       target: new THREE.Vector3(),
@@ -1650,8 +1539,6 @@ const state = {
   livesLeft: CONFIG.lives,
   collected: 0,
   score: 0,
-  resultSaved: false,
-  saving: false,
   shake: 0,
   lastTickSecond: null,
 };
@@ -1680,12 +1567,9 @@ function resetRun() {
     m.group.position.copy(m.pos);
     m.group.rotation.set(0, 0, 0);
     m.activated = m.role === 'first';
-    m.speaking = 0;
-    m.speakTimer = 2 + Math.random() * 2;
     m.chase = m.activated;
     m.repathIn = 0;
     m.ring.material.opacity = 0;
-    m.bubble.classList.remove('show');
     pickWaypoint(m);
   });
 
@@ -1702,7 +1586,6 @@ function resetRun() {
   state.livesLeft = CONFIG.lives;
   state.collected = 0;
   state.score = 0;
-  state.resultSaved = false;
   state.shake = 0;
   state.lastTickSecond = null;
   needsHudSync = true;
@@ -1944,20 +1827,6 @@ function updateManagers(dt) {
 
     m.ring.material.opacity = THREE.MathUtils.lerp(m.ring.material.opacity, m.chase ? 0.75 : 0, 0.12);
 
-    if (m.chase) {
-      if (m.speaking > 0) {
-        m.speaking = Math.max(0, m.speaking - dt);
-      } else {
-        m.speakTimer -= dt;
-        if (m.speakTimer <= 0) {
-          m.speaking = 2.4;
-          m.speakTimer = 5 + Math.random() * 2.5;
-        }
-      }
-    } else {
-      m.speaking = 0;
-    }
-
     let targetX;
     let targetZ;
     if (m.chase) {
@@ -2016,7 +1885,7 @@ function hitPlayer(manager) {
   state.shake = 1;
   player.invuln = CONFIG.invulnTime;
   sfx.hit();
-  toast(state.livesLeft > 0 ? 'Caught! −1 life. Keep moving!' : 'The boss caught up with you.');
+  toast(state.livesLeft > 0 ? 'Caught! −1 life. Keep moving!' : 'Caught one too many times.');
   playHitFlash();
 
   const dx = player.pos.x - manager.pos.x;
@@ -2065,8 +1934,6 @@ function activateSecondBoss() {
   const boss = managers.find((m) => m.role === 'second');
   if (!boss || boss.activated) return;
   boss.activated = true;
-  boss.speaking = 3.4;
-  boss.speakTimer = 6;
 }
 
 /* ---------------- camera ---------------- */
@@ -2113,29 +1980,17 @@ function placeBubble(bubble, worldX, worldY, worldZ) {
 }
 
 function updateBubbles() {
-  const active = state.mode === 'playing' && !state.paused;
-  for (const m of managers) {
-    if (!active || !m.chase || m.speaking <= 0) {
-      m.bubble.classList.remove('show');
-      continue;
-    }
-    placeBubble(m.bubble, m.pos.x, 2.75, m.pos.z);
-  }
-
-  const eaterActive = state.mode === 'menu' || active;
+  const active = state.mode === 'menu' || (state.mode === 'playing' && !state.paused);
   const eb = eater.bubble;
   if (eb) {
-    if (!eaterActive || eater.bubbleTime <= 0) eb.classList.remove('show');
+    if (!active || eater.bubbleTime <= 0) eb.classList.remove('show');
     else placeBubble(eb, eater.pos.x, 2.3, eater.pos.z);
   }
 
   for (const speaker of [backScene.sitter, backScene.boss]) {
-    if (!speaker) continue;
-    if (!active || speaker.sayTime <= 0 || !speaker.group.visible) {
-      speaker.bubble.classList.remove('show');
-      continue;
-    }
-    placeBubble(speaker.bubble, speaker.group.position.x, speaker.anchorY, speaker.group.position.z);
+    if (!speaker || !speaker.group.visible) continue;
+    if (!active || speaker.sayTime <= 0) speaker.bubble.classList.remove('show');
+    else placeBubble(speaker.bubble, speaker.group.position.x, speaker.anchorY, speaker.group.position.z);
   }
 }
 
@@ -2265,158 +2120,6 @@ dom.muteBtn.addEventListener('click', () => {
   if (!audio.muted) tone(660, 0.08, 'sine', 0.05);
 });
 
-/* ---------------- leaderboard ---------------- */
-
-// Public web config from Firebase — safe to ship in client code.
-const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyAGtNNMj_cx9-oUceUBvKjxmc890L4jFLc',
-  authDomain: 'minigame-cd98f.firebaseapp.com',
-  projectId: 'minigame-cd98f',
-  appId: '1:595987375195:web:2e56461fc1973935af0b7e',
-};
-
-// Every arcade game owns one scores collection: games/{GAME_ID}/scores
-const GAME_ID = 'coffee-run';
-
-const topCache = [];
-let scoresApiPromise = null;
-
-function loadScoresApi() {
-  if (!scoresApiPromise) {
-    scoresApiPromise = (async () => {
-      const [appMod, fsMod] = await Promise.all([
-        import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js'),
-      ]);
-      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
-      return {
-        ...fsMod,
-        scores: fsMod.collection(fsMod.getFirestore(app), 'games', GAME_ID, 'scores'),
-      };
-    })().catch((error) => {
-      scoresApiPromise = null;
-      throw error;
-    });
-  }
-  return scoresApiPromise;
-}
-
-async function fetchScoreDocs() {
-  const { getDocs, query, orderBy, limit, scores } = await loadScoresApi();
-  const snapshot = await getDocs(query(scores, orderBy('score', 'desc'), limit(200)));
-  return snapshot.docs;
-}
-
-async function fetchScores() {
-  return (await fetchScoreDocs()).map((doc) => doc.data());
-}
-
-function bestPerPlayer(scores) {
-  const best = new Map();
-  for (const entry of scores) {
-    const key = String(entry.name).toLowerCase();
-    if (!best.has(key)) best.set(key, entry);
-  }
-  return [...best.values()].sort((a, b) => b.score - a.score).slice(0, 10);
-}
-
-function renderScores(target, scores, limit) {
-  target.innerHTML = '';
-  if (!scores.length) {
-    const li = document.createElement('li');
-    li.className = 'muted';
-    li.textContent = 'No scores yet — be the first on the board.';
-    target.appendChild(li);
-    return;
-  }
-  scores.slice(0, limit).forEach((entry, index) => {
-    const li = document.createElement('li');
-    const rank = document.createElement('span');
-    rank.className = 'rank';
-    rank.textContent = `#${index + 1}`;
-    const name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = entry.name;
-    const mugs = document.createElement('span');
-    mugs.className = 'mugs';
-    mugs.textContent = `${entry.mugs} mugs`;
-    const pts = document.createElement('span');
-    pts.className = 'pts';
-    pts.textContent = entry.score;
-    li.append(rank, name, mugs, pts);
-    target.appendChild(li);
-  });
-}
-
-async function loadScores() {
-  try {
-    const scores = bestPerPlayer(await fetchScores());
-    topCache.length = 0;
-    topCache.push(...scores);
-    renderScores(dom.topScores, topCache, 3);
-    renderScores(dom.endScores, topCache, 10);
-  } catch {
-    const message = 'Leaderboard is offline right now.';
-    dom.topScores.innerHTML = `<li class="muted">${message}</li>`;
-    dom.endScores.innerHTML = `<li class="muted">${message}</li>`;
-  }
-}
-
-dom.refreshTop.addEventListener('click', loadScores);
-
-async function saveScore() {
-  if (state.resultSaved || state.saving || !state.playerName) return;
-  state.saving = true;
-  dom.saveBtn.disabled = true;
-  dom.saveBtn.textContent = 'Saving…';
-  try {
-    const { addDoc, updateDoc, serverTimestamp, scores } = await loadScoresApi();
-    const nameKey = state.playerName.trim().toLowerCase();
-    const docs = await fetchScoreDocs();
-    const existing = docs.find((doc) => String(doc.data().name || '').trim().toLowerCase() === nameKey);
-    if (existing && existing.data().score >= state.score) {
-      state.resultSaved = true;
-      dom.saveBtn.textContent = 'Saved';
-      setSaveNote(`You already have ${existing.data().score} on the board — the higher score stays.`, 'ok');
-    } else if (existing) {
-      await updateDoc(existing.ref, {
-        name: existing.data().name,
-        score: state.score,
-        mugs: state.collected,
-      });
-      state.resultSaved = true;
-      dom.saveBtn.textContent = 'Saved';
-      setSaveNote(`Saved — best score is now ${state.score}.`, 'ok');
-    } else {
-      await addDoc(scores, {
-        name: state.playerName,
-        score: state.score,
-        mugs: state.collected,
-        createdAt: serverTimestamp(),
-      });
-      state.resultSaved = true;
-      dom.saveBtn.textContent = 'Saved';
-      setSaveNote(`Saved as ${state.playerName}. You are on the leaderboard.`, 'ok');
-    }
-    await loadScores();
-  } catch (error) {
-    const code = typeof error?.code === 'string' ? error.code : 'default';
-    console.warn('coffee-run: score save failed', code);
-    setSaveNote(FAIL_MESSAGES[code] || FAIL_MESSAGES.default, 'error');
-    dom.saveBtn.disabled = false;
-    dom.saveBtn.textContent = 'Save score';
-  } finally {
-    state.saving = false;
-  }
-}
-
-dom.saveBtn.addEventListener('click', saveScore);
-
-function setSaveNote(text, kind) {
-  dom.saveNote.textContent = text;
-  dom.saveNote.className = `field-note ${kind || ''}`.trim();
-}
-
 /* ---------------- flow ---------------- */
 
 function showScreen(name) {
@@ -2429,10 +2132,6 @@ function showScreen(name) {
 function startRun() {
   ensureAudio();
   resetRun();
-  managers.forEach((m) => {
-    m.bubble.textContent = m.role === 'first' ? `اه ${state.playerName}` : 'مو صعب';
-    m.bubble.classList.remove('show');
-  });
   state.mode = 'playing';
   state.paused = false;
   showScreen('game');
@@ -2455,23 +2154,16 @@ function endRun(caught) {
 
   state.score = state.collected * CONFIG.scorePerMug + state.livesLeft * CONFIG.scorePerLife;
 
-  dom.overTitle.textContent = caught ? 'You’ve been fired' : 'Shift complete';
+  dom.overTitle.textContent = caught ? 'Break over' : 'Shift complete';
   dom.overEyebrow.textContent = caught ? 'Caught three times' : 'The clock ran out';
   dom.finalScore.textContent = String(state.score);
   dom.finalMugs.textContent = String(state.collected);
   dom.finalLives.textContent = String(state.livesLeft);
-
-  state.resultSaved = false;
-  state.saving = false;
-  dom.saveBtn.disabled = false;
-  dom.saveBtn.textContent = 'Save score';
-  dom.saveNote.textContent = `Playing as ${state.playerName}. Save your score to the leaderboard.`;
-  dom.saveNote.className = 'field-note';
+  dom.overNote.textContent = `Well played, ${state.playerName}.`;
 
   showScreen('over');
   dom.hud.hidden = true;
   sfx.end(!caught);
-  loadScores();
 }
 
 function readMenuName() {
@@ -2493,7 +2185,7 @@ function startFromMenu() {
     dom.menuNameInput.focus();
     return;
   }
-  dom.menuNote.textContent = 'The boss will call you by it — write it in Arabic. اكتب اسمك بالعربي.';
+  dom.menuNote.textContent = 'Shows on your results — write it in Arabic. اكتب اسمك بالعربي.';
   dom.menuNote.className = 'field-note';
   state.playerName = name;
   localStorage.setItem('coffeeRunName', name);
@@ -2511,7 +2203,6 @@ dom.quitBtn.addEventListener('click', () => {
   state.paused = false;
   resetRun();
   showScreen('menu');
-  loadScores();
 });
 
 window.addEventListener('resize', () => {
@@ -2531,7 +2222,6 @@ spawnMugs();
 setupJoystick();
 syncMuteButton();
 dom.menuNameInput.value = localStorage.getItem('coffeeRunName') || '';
-loadScores();
 
 // expose for smoke tests
 window.__coffeeRun = { state, CONFIG, startRun, endRun, mugs, managers, player, keys, joystick, employee, camera, updateEmployee, printerWorker, triggerPrinterMishap, eater, updateEater, backScene, updateBackScene, resetBackScene };

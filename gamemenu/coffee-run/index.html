@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Coffee Run — the 90-second office break</title>
-  <meta name="description" content="Dodge the boss, grab as many coffee mugs as you can and survive 90 seconds of office life. A tiny 3D game made for the team.">
+  <meta name="description" content="Grab as many coffee mugs as you can before the shift ends. A tiny 3D office game made for the team.">
   <meta name="theme-color" content="#0d1117">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <canvas id="scene" aria-label="3D office scene" role="img"></canvas>
@@ -55,12 +55,12 @@
       <div class="panel menu-panel">
         <p class="eyebrow">The 90-second office break</p>
         <h1>Coffee Run</h1>
-        <p class="lede">The mug supply never runs out. Grab as many as you can before the shift ends — and keep away from the boss.</p>
+        <p class="lede">The mug supply never runs out. Grab as many as you can before the shift ends — and don't get caught in the office rush.</p>
 
         <div class="name-row">
           <label for="menuNameInput">Your name — بالعربي، مو صعب</label>
           <input id="menuNameInput" name="name" maxlength="16" autocomplete="nickname" placeholder="مثل: شوق" dir="auto">
-          <p class="field-note" id="menuNote">The boss will call you by it — write it in Arabic. اكتب اسمك بالعربي.</p>
+          <p class="field-note" id="menuNote">Shows on your results — write it in Arabic. اكتب اسمك بالعربي.</p>
         </div>
 
         <div class="controls">
@@ -70,14 +70,6 @@
         </div>
 
         <button id="startBtn" class="primary" type="button">Start shift</button>
-
-        <div class="top-scores">
-          <div class="section-head">
-            <h2>Top of the leaderboard</h2>
-            <button id="refreshTop" class="link-btn" type="button">Refresh</button>
-          </div>
-          <ol id="topScores" class="score-list"><li class="muted">Loading scores…</li></ol>
-        </div>
       </div>
       <p class="made-for">Made for the team. Best with sound on.</p>
     </section>
@@ -93,16 +85,10 @@
           <div><span>Lives left</span><strong id="finalLives">0</strong></div>
         </div>
 
-        <button id="saveBtn" class="primary" type="button">Save score</button>
-        <p class="field-note" id="saveNote">Playing as…</p>
+        <p class="field-note" id="overNote">Playing as…</p>
 
         <div class="over-actions">
           <button id="againBtn" class="ghost" type="button">Play again</button>
-        </div>
-
-        <div class="top-scores">
-          <h2>Leaderboard</h2>
-          <ol id="endScores" class="score-list"><li class="muted">Loading scores…</li></ol>
         </div>
       </div>
     </section>
@@ -111,13 +97,13 @@
       <div class="panel pause-panel">
         <p class="eyebrow">Coffee break</p>
         <h2>Paused</h2>
-        <p class="lede">The boss will wait. Probably.</p>
+        <p class="lede">The office will wait. Probably.</p>
         <button id="resumeBtn" class="primary" type="button">Back to work</button>
         <button id="quitBtn" class="ghost" type="button">Quit to menu</button>
       </div>
     </section>
   </main>
 
-  <script type="module" src="game.js?v=17"></script>
+  <script type="module" src="game.js?v=20"></script>
 </body>
 </html>
